@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kráľ kvízov</title>
+<meta name="claude:search" content="Kvízový tréner na každý deň, ktorý učí a pripomína trivia fakty zo Slovenska aj zo sveta: históriu, geografiu, kultúru, vedu, umenie a šport. Otázky s výberom zo štyroch možností sa opakujú v rastúcich intervaloch, takže zabudnuté fakty sa vracajú skôr. Modrý pás s korunou ukazuje hodnosť, dennú sériu a pokrok po kategóriách; pripomína flashcards a pub quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1430);
+--ink:light-dark(#0d1530,#eef2ff);
+--mute:light-dark(#4c5675,#a9b4d6);
+--blue:light-dark(#0b4ea2,#123b85);
+--blue2:light-dark(#0a3f86,#0e2f6c);
+--red:#e3101b;
+--panel:light-dark(#f1f4fa,#13204a);
+--line:light-dark(#d9dfec,#24356b);
+--ok:light-dark(#0a7a3d,#4bd88a);
+--okbg:light-dark(#e3f6ea,#0f3a26);
+--bad:light-dark(#c40d17,#ff7b80);
+--badbg:light-dark(#fde6e7,#43141b);
+--gold:#f4c430}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--blue);color:#fff}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:center}
+.crown{width:clamp(84px,14vw,150px);height:auto;display:block}
+header h1{font-size:clamp(34px,5.5vw,52px);font-weight:800}
+.rank{margin:6px 0 12px;font-size:18px;color:#dfe8ff}
+.rank b{color:#fff;font-weight:600}
+.meter{height:12px;background:var(--blue2);border-radius:99px;overflow:hidden;max-width:520px}
+.meter i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .4s}
+.facts{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:14px;color:#dfe8ff;font-size:15px}
+.facts b{color:#fff;font-size:22px;font-family:Archivo,sans-serif;margin-right:4px}
+main .band{padding-top:clamp(20px,3vw,40px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:stretch}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.start{background:var(--panel);border-radius:18px;padding:clamp(20px,3vw,32px);display:flex;flex-direction:column;gap:14px}
+.start h2{font-size:clamp(28px,4vw,40px)}
+.start p{margin:0;color:var(--mute);max-width:60ch}
+.big{background:var(--red);color:#fff;border:0;border-radius:14px;padding:16px 26px;font-weight:600;font-size:18px;min-height:56px;align-self:flex-start}
+.big:hover{filter:brightness(1.08)}
+.big:disabled{opacity:.55;cursor:default;filter:none}
+.ghost{background:transparent;border:2px solid var(--line);border-radius:12px;padding:10px 18px;min-height:44px;font-weight:600}
+.ghost:hover{border-color:var(--blue)}
+.side{border:2px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);display:flex;flex-direction:column;gap:10px}
+.side h3{font-size:22px}
+.side p{margin:0;color:var(--mute)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:auto;align-items:end;height:90px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:13px;color:var(--mute)}
+.week span{width:100%;max-width:28px;background:var(--blue);border-radius:6px 6px 2px 2px;min-height:3px}
+.week .today span{background:var(--red)}
+h2.sec{font-size:clamp(24px,3vw,32px);margin:clamp(28px,4vw,44px) 0 14px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.cat{text-align:left;background:var(--panel);border:2px solid transparent;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-height:44px}
+.cat:hover{border-color:var(--blue)}
+.cat strong{font-size:17px}
+.cat small{color:var(--mute);font-size:14px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bar .m{background:var(--blue)}.bar .l{background:light-dark(#8fb1e3,#3c62b0)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:14px;margin-top:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line);margin-top:40px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+/* quiz */
+.quiz{max-width:760px;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;color:var(--mute);font-size:15px}
+.prog{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:20px}
+.prog i{display:block;height:100%;background:var(--red);transition:width .3s}
+.tag{display:inline-block;background:var(--panel);border-radius:99px;padding:3px 12px;font-size:14px;color:var(--mute);margin-bottom:12px}
+.tag.new{background:var(--gold);color:#2a1d00}
+.q{font-family:Archivo,sans-serif;font-weight:600;font-size:clamp(24px,3.6vw,34px);line-height:1.2;margin:0 0 22px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;background:var(--panel);border:2px solid transparent;border-radius:14px;padding:14px 16px;min-height:56px;font-size:17px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt kbd{font:600 14px Inter,sans-serif;flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--bg);color:var(--mute)}
+.opt:disabled{cursor:default}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.opt.dim{opacity:.55}
+.fb{margin-top:18px;border-radius:14px;padding:16px 18px;border-left:6px solid var(--ok);background:var(--okbg)}
+.fb.no{border-color:var(--bad);background:var(--badbg)}
+.fb b{display:block;font-size:18px;margin-bottom:4px}
+.fb p{margin:0}
+.fb small{display:block;margin-top:8px;color:var(--mute);font-size:14px}
+.qnav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:20px}
+.done{text-align:center;max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:center}
+.done h2{font-size:clamp(32px,5vw,48px)}
+.done .score{font:800 clamp(56px,10vw,96px)/1 Archivo,sans-serif;color:var(--red)}
+.missed{text-align:left;width:100%;background:var(--panel);border-radius:14px;padding:14px 18px}
+.missed li{margin:6px 0}
+.hide{display:none!important}
+dialog{border:0;border-radius:18px;padding:24px;max-width:420px;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(5,10,30,.55)}
+dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.sync{font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap top">
+  <svg class="crown" viewBox="0 0 160 130" aria-hidden="true">
+   <ellipse cx="80" cy="122" rx="62" ry="7" fill="#062a5c" opacity=".55"/>
+   <path d="M18 98 L10 34 L46 64 L80 14 L114 64 L150 34 L142 98 Z" fill="#f4c430"/>
+   <path d="M80 14 L114 64 L150 34 L142 98 L80 98 Z" fill="#d9a514"/>
+   <path d="M18 98 L10 34 L46 64 L80 14" fill="none" stroke="#ffe48a" stroke-width="3" stroke-linejoin="round"/>
+   <rect x="16" y="96" width="128" height="20" rx="5" fill="#e3a812"/>
+   <rect x="80" y="96" width="64" height="20" rx="5" fill="#c48f0b"/>
+   <rect x="16" y="96" width="128" height="4" rx="2" fill="#ffe48a"/>
+   <circle cx="10" cy="32" r="8" fill="#fff"/><circle cx="80" cy="12" r="9" fill="#fff"/><circle cx="150" cy="32" r="8" fill="#fff"/>
+   <circle cx="48" cy="106" r="6" fill="#e3101b"/><circle cx="80" cy="106" r="7" fill="#0b4ea2" stroke="#fff" stroke-width="2"/><circle cx="112" cy="106" r="6" fill="#e3101b"/>
+   <path d="M80 50 l6 18 h-12 z" fill="#fff" opacity=".8"/>
+   <path d="M74 62 h12 M72 70 h16" stroke="#e3101b" stroke-width="3"/>
+  </svg>
+  <div>
+   <h1>Kráľ kvízov</h1>
+   <div class="rank">Hodnosť: <b id="rank">Nováčik</b> · <span id="next"></span></div>
+   <div class="meter" role="progressbar" aria-label="Pokrok k ďalšej hodnosti"><i id="meter" style="width:0"></i></div>
+   <div class="facts">
+    <span><b id="fStreak">0</b><span id="fStreakW">dní</span> v rade</span>
+    <span><b id="fMast">0</b>zvládnutých faktov</span>
+    <span><b id="fSeen">0</b>z <span id="fAll"></span> videných</span>
+   </div>
+  </div>
+ </div>
+</header>
+
+<main>
+ <section id="home" class="band"><div class="wrap">
+  <div class="hero">
+   <div class="start">
+    <h2 id="sTitle">Dnešný tréning</h2>
+    <p id="sInfo"></p>
+    <button class="big" id="go">Začať tréning</button>
+    <p>Odpovedajte klávesmi 1–4, Enterom pokračujete. Čo neviete, vráti sa zajtra; čo viete, o pár dní, potom o týždeň, mesiac…</p>
+   </div>
+   <div class="side">
+    <h3>Posledných 7 dní</h3>
+    <p id="wkInfo">Zodpovedané otázky za deň.</p>
+    <div class="week" id="week"></div>
+   </div>
+  </div>
+
+  <h2 class="sec">Kategórie</h2>
+  <div class="cats" id="cats"></div>
+  <div class="legend"><span><i style="background:var(--blue)"></i>zvládnuté (opakovanie o 7+ dní)</span><span><i style="background:light-dark(#8fb1e3,#3c62b0)"></i>rozpracované</span><span>Kliknutím na kategóriu precvičíte 10 otázok z nej.</span></div>
+
+  <div style="margin-top:22px;display:flex;flex-wrap:wrap;gap:10px">
+   <button class="ghost" id="blitz">Bleskovka: 10 náhodných otázok</button>
+   <button class="ghost" id="weak">Moje slabiny</button>
+  </div>
+ </div></section>
+
+ <section id="quiz" class="band hide"><div class="quiz">
+  <div class="qhead"><span id="qMode"></span><span id="qCount"></span></div>
+  <div class="prog"><i id="qProg"></i></div>
+  <span class="tag" id="qTag"></span>
+  <p class="q" id="qText"></p>
+  <div class="opts" id="opts"></div>
+  <div class="fb hide" id="fb"></div>
+  <div class="qnav">
+   <button class="ghost" id="quit">Ukončiť</button>
+   <button class="big hide" id="nextQ">Ďalej</button>
+  </div>
+ </div></section>
+
+ <section id="end" class="band hide"><div class="done">
+  <h2 id="eTitle">Hotovo</h2>
+  <div class="score" id="eScore"></div>
+  <p id="eInfo"></p>
+  <div class="missed hide" id="eMiss"></div>
+  <button class="big" id="eBack" style="align-self:center">Späť na prehľad</button>
+ </div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+ <span class="sync" id="sync">Pokrok sa ukladá v tomto prehliadači.</span>
+ <button class="ghost" id="reset">Vymazať pokrok</button>
+</div></footer>
+
+<dialog id="dlg">
+ <h3>Vymazať celý pokrok?</h3>
+ <p>Hodnosť, séria aj história odpovedí sa vynulujú. Nedá sa to vrátiť.</p>
+ <div class="row"><button class="ghost" id="dNo">Zrušiť</button><button class="big" id="dYes">Vymazať</button></div>
+</dialog>
+
+<script>
+{
+const CATS={
+ sh:'Slovensko · história',
+ sg:'Slovensko · krajina',
+ sk:'Slovensko · kultúra a osobnosti',
+ wg:'Svet · geografia',
+ wh:'Svet · história',
+ vp:'Veda a príroda',
+ ul:'Umenie a literatúra',
+ sp:'Šport'
+};
+// [kategória, otázka, správna odpoveď, [nesprávne], vysvetlenie]
+const Q=[
+['sh','Kedy vznikla samostatná Slovenská republika?','1. januára 1993',['17. novembra 1989','1. septembra 1992','28. októbra 1918'],'Po rozdelení Česko-Slovenska vznikli 1. 1. 1993 dva samostatné štáty. 1. január je štátny sviatok – Deň vzniku SR.'],
+['sh','Kto bol prvým prezidentom samostatnej Slovenskej republiky?','Michal Kováč',['Rudolf Schuster','Ivan Gašparovič','Vladimír Mečiar'],'Michal Kováč bol prezidentom v rokoch 1993–1998, zvolila ho Národná rada SR.'],
+['sh','Kto sa stal prvou prezidentkou Slovenska?','Zuzana Čaputová',['Iveta Radičová','Magda Vášáryová','Lucia Žitňanská'],'Zuzana Čaputová vyhrala voľby v roku 2019 a úrad zastávala do roku 2024.'],
+['sh','Kedy vstúpilo Slovensko do Európskej únie?','1. mája 2004',['1. januára 2009','29. marca 2004','21. decembra 2007'],'Spolu s ďalšími 9 krajinami. Do NATO vstúpilo o mesiac skôr, 29. 3. 2004.'],
+['sh','Od ktorého roku platí na Slovensku euro?','2009',['2004','2007','2011'],'Euro nahradilo slovenskú korunu 1. 1. 2009; Slovensko bolo 16. krajinou eurozóny.'],
+['sh','Kedy sa Slovensko stalo súčasťou schengenského priestoru?','21. decembra 2007',['1. mája 2004','1. januára 2009','1. januára 1993'],'Kontroly na pozemných hraniciach so susedmi z EÚ vtedy zanikli.'],
+['sh','V ktorom roku prišli na Veľkú Moravu Konštantín (Cyril) a Metod?','863',['833','907','1000'],'Pozval ich knieža Rastislav. Priniesli staroslovienčinu ako liturgický jazyk a písmo hlaholiku.'],
+['sh','Ktoré písmo vytvoril Konštantín pre Slovanov?','Hlaholiku',['Cyriliku','Latinku','Runy'],'Hlaholika je staršia; cyrilika vznikla neskôr v Bulharsku a nesie meno na Cyrilovu počesť.'],
+['sh','Ktorý veľkomoravský panovník priviedol ríšu k najväčšiemu rozmachu?','Svätopluk',['Mojmír I.','Rastislav','Pribina'],'Za Svätopluka (vládol asi 871–894) dosiahla Veľká Morava najväčšie územie.'],
+['sh','Ktorý knieža dal okolo roku 828 vysvätiť v Nitre prvý známy kresťanský kostol na našom území?','Pribina',['Svätopluk','Rastislav','Koceľ'],'Kostol vysvätil salzburský arcibiskup Adalrám.'],
+['sh','Kedy vypuklo Slovenské národné povstanie?','29. augusta 1944',['8. mája 1945','17. novembra 1939','14. marca 1939'],'Centrom povstania bola Banská Bystrica. 29. august je štátnym sviatkom.'],
+['sh','Ktoré mesto bolo centrom Slovenského národného povstania?','Banská Bystrica',['Zvolen','Martin','Brezno'],'V Banskej Bystrici dnes stojí Múzeum SNP s výrazným rozdeleným pamätníkom.'],
+['sh','Kto kodifikoval spisovnú slovenčinu na základe stredoslovenského nárečia (1843)?','Ľudovít Štúr',['Anton Bernolák','Ján Kollár','Pavol Jozef Šafárik'],'Dohodli sa na tom Štúr, Hurban a Hodža v Hlbokom v roku 1843.'],
+['sh','Kto ako prvý uzákonil spisovnú slovenčinu (1787) na základe západoslovenského nárečia?','Anton Bernolák',['Ľudovít Štúr','Juraj Fándly','Jozef Miloslav Hurban'],'Bernolákovčina sa udržala hlavne medzi katolíckou inteligenciou.'],
+['sh','Kde a kedy bola založená Matica slovenská?','V Martine, 1863',['V Bratislave, 1918','V Nitre, 1848','V Trnave, 1792'],'Matica slovenská je národná kultúrna ustanovizeň; jej prvým predsedom bol biskup Štefan Moyses.'],
+['sh','Kto bol Milan Rastislav Štefánik?','Astronóm, generál a spoluzakladateľ Česko-Slovenska',['Prvý prezident Česko-Slovenska','Autor slovenskej hymny','Vodca SNP'],'Štefánik zahynul pri leteckej havárii v roku 1919 pri Ivanke pri Dunaji. Pochovaný je na Bradle.'],
+['sh','Kto bol prvým prezidentom Česko-Slovenska (1918)?','Tomáš Garrigue Masaryk',['Edvard Beneš','Milan Rastislav Štefánik','Emil Hácha'],'Masaryk bol prezidentom 1918–1935; jeho otec pochádzal z Kopčian na Záhorí.'],
+['sh','Ktoré mesto bolo v rokoch 1563–1830 korunovačným mestom uhorských kráľov?','Bratislava (Prešporok)',['Budín','Nitra','Košice'],'V Dóme sv. Martina korunovali 11 panovníkov vrátane Márie Terézie (1741) a 8 kráľovských manželiek.'],
+['sh','Ktorú univerzitu založil Matej Korvín v Bratislave v roku 1465?','Academia Istropolitana',['Univerzitu Komenského','Trnavskú univerzitu','Banskú akadémiu'],'Bola to prvá univerzita na území dnešného Slovenska.'],
+['sh','V ktorom meste vznikla v roku 1762 jedna z prvých vysokých škôl banského zamerania na svete?','Banská Štiavnica',['Kremnica','Banská Bystrica','Gelnica'],'Banskú akadémiu založila Mária Terézia.'],
+['sh','Kde bol v roku 1713 popravený zbojník Juraj Jánošík?','V Liptovskom Mikuláši',['V Terchovej','V Žiline','Na Strečne'],'Popravili ho zavesením na hák za rebro. Narodil sa v Terchovej.'],
+['sh','Aký nápis pripomína prítomnosť Rimanov v Trenčíne?','Nápis na hradnej skale z roku 179',['Mozaika na námestí','Rímsky most cez Váh','Kamenný oblúk pri bráne'],'Rímske vojsko tu zimovalo počas markomanských vojen; osada sa volala Laugaricio.'],
+['sh','Kedy sa konala Sviečková manifestácia v Bratislave?','25. marca 1988',['17. novembra 1989','21. augusta 1968','1. januára 1993'],'Pokojné zhromaždenie veriacich za náboženskú slobodu rozohnala polícia vodnými delami.'],
+['sh','Kto bol symbolom Pražskej jari 1968?','Alexander Dubček',['Gustáv Husák','Ludvík Svoboda','Antonín Novotný'],'Dubček, rodák z Uhrovca, presadzoval „socializmus s ľudskou tvárou“. Jar ukončila invázia vojsk Varšavskej zmluvy 21. 8. 1968.'],
+['sh','Kedy bola prijatá Ústava Slovenskej republiky?','1. septembra 1992',['1. januára 1993','17. júla 1992','29. augusta 1994'],'1. september je štátny sviatok – Deň Ústavy SR. 17. júla 1992 bola prijatá Deklarácia o zvrchovanosti.'],
+['sh','Kto bol prvým slovenským kozmonautom?','Ivan Bella',['Vladimír Remek','Eugen Čeľovský','Milan Štefánik'],'Ivan Bella letel na stanicu Mir vo februári 1999. Vladimír Remek bol prvý Čechoslovák vo vesmíre (1978).'],
+['sh','Kedy prijali slovenskí politici Martinskú deklaráciu?','30. októbra 1918',['28. októbra 1918','1. januára 1919','29. augusta 1944'],'Deklarácia slovenského národa sa prihlásila k spoločnému štátu s Čechmi.'],
+['sh','Ako sa volal dokument, ktorý v roku 1861 v Martine žiadal uznanie Slovákov v Uhorsku?','Memorandum národa slovenského',['Žiadosti slovenského národa','Martinská deklarácia','Pittsburská dohoda'],'Žiadosti slovenského národa vznikli v revolučnom roku 1848 v Liptovskom Mikuláši.'],
+
+['sg','Ktorý je najvyšší vrch Slovenska?','Gerlachovský štít',['Lomnický štít','Kriváň','Rysy'],'Gerlachovský štít (2 655 m) je zároveň najvyšším vrchom celých Karpát.'],
+['sg','Ktorá je najdlhšia rieka tečúca celou dĺžkou na území Slovenska?','Váh',['Hron','Dunaj','Nitra'],'Váh meria asi 403 km. Dunaj je dlhší, ale cez Slovensko tečie len časťou toku.'],
+['sg','Kde je najnižšie položené miesto Slovenska?','Pri Bodrogu v obci Klin nad Bodrogom',['Pri Dunaji v Štúrove','Pri Morave na Záhorí','Pri Ipli v Šahách'],'Nadmorská výška je tam asi 94 m.'],
+['sg','S koľkými štátmi hraničí Slovensko?','5',['4','6','7'],'Česko, Poľsko, Ukrajina, Maďarsko a Rakúsko. Najdlhšia je hranica s Maďarskom (asi 655 km).'],
+['sg','S ktorým štátom má Slovensko najdlhšiu hranicu?','Maďarsko',['Poľsko','Česko','Ukrajina'],'Hranica s Maďarskom meria asi 655 km, s Poľskom asi 540 km.'],
+['sg','S ktorým štátom má Slovensko najkratšiu hranicu?','Ukrajina',['Rakúsko','Česko','Poľsko'],'Hranica s Ukrajinou meria asi 98 km, s Rakúskom asi 107 km.'],
+['sg','Koľko samosprávnych krajov má Slovensko?','8',['6','10','12'],'Bratislavský, Trnavský, Trenčiansky, Nitriansky, Žilinský, Banskobystrický, Prešovský a Košický.'],
+['sg','Ktorý je najstarší národný park na Slovensku?','TANAP',['Pieniny','Slovenský raj','Malá Fatra'],'Tatranský národný park vznikol v roku 1949.'],
+['sg','Koľko národných parkov má Slovensko?','9',['7','11','14'],'TANAP, Pieniny, NAPANT, Malá Fatra, Veľká Fatra, Slovenský raj, Muránska planina, Poloniny a Slovenský kras.'],
+['sg','Ktoré je najväčšie prírodné jazero (pleso) na Slovensku?','Veľké Hincovo pleso',['Štrbské pleso','Popradské pleso','Zelené pleso'],'Má asi 20 ha a hĺbku 53 m, je aj najhlbšie.'],
+['sg','Ktorá vodná nádrž je rozlohou najväčšia na Slovensku?','Oravská priehrada',['Liptovská Mara','Zemplínska šírava','Gabčíkovo'],'Oravská priehrada má asi 35 km². Liptovská Mara má zase najväčší objem vody.'],
+['sg','Ktoré mesto je druhé najväčšie na Slovensku?','Košice',['Prešov','Žilina','Nitra'],'Košice majú vyše 220 000 obyvateľov.'],
+['sg','V ktorom meste stojí Dóm svätej Alžbety, najväčší kostol na Slovensku?','Košice',['Bratislava','Spišská Kapitula','Levoča'],'Gotická katedrála je najvýchodnejšou gotickou katedrálou západného typu v Európe.'],
+['sg','Ktorý hrad patrí k najväčším hradným komplexom v strednej Európe?','Spišský hrad',['Bratislavský hrad','Oravský hrad','Trenčiansky hrad'],'Spolu s okolím je od roku 1993 na zozname UNESCO.'],
+['sg','Ktorá dedina s tradičnými zrubovými domami je zapísaná v UNESCO?','Vlkolínec',['Čičmany','Ždiar','Podbiel'],'Vlkolínec pri Ružomberku je na zozname od roku 1993.'],
+['sg','Ktorá jaskyňa je známa vzácnou aragonitovou výzdobou?','Ochtinská aragonitová jaskyňa',['Demänovská jaskyňa slobody','Dobšinská ľadová jaskyňa','Domica'],'Aragonitových jaskýň je na svete len niekoľko; Ochtinská je v Slovenskom krase.'],
+['sg','Ktoré kúpeľné mesto má v znaku barlolamača?','Piešťany',['Trenčianske Teplice','Bardejov','Rajecké Teplice'],'Socha muža lámajúceho barlu symbolizuje uzdravenie.'],
+['sg','V ktorom meste nájdete najstaršiu dodnes fungujúcu mincovňu na Slovensku?','Kremnica',['Banská Štiavnica','Kežmarok','Smolník'],'Kremnická mincovňa razí mince nepretržite od 14. storočia a razí aj slovenské euromince.'],
+['sg','Kde sa vlieva Morava do Dunaja?','Pod hradom Devín',['V Komárne','V Štúrove','Pri Gabčíkove'],'Devín je národnou kultúrnou pamiatkou na sútoku oboch riek.'],
+['sg','Ktorá rieka tvorí časť hranice Slovenska s Rakúskom aj s Českom?','Morava',['Dunaj','Myjava','Dyje'],'Dyje tečie len na česko-rakúskej hranici a do Moravy sa vlieva pri trojmedzí.'],
+['sg','Ktorý zámok hostí Medzinárodný festival duchov a strašidiel?','Bojnice',['Smolenice','Betliar','Topoľčianky'],'Romantickú podobu dostal na prelome 19. a 20. storočia za grófa Jána Pálfiho.'],
+['sg','Ako sa ľudovo volá Most SNP v Bratislave?','UFO',['Apollo','Lafranconi','Starý most'],'Reštaurácia na vrchu pylónu pripomína lietajúci tanier.'],
+['sg','Ktoré slovenské mesto je Európskym hlavným mestom kultúry 2026?','Trenčín',['Žilina','Nitra','Prešov'],'Košice mali tento titul v roku 2013.'],
+['sg','Ktoré mesto bolo Európskym hlavným mestom kultúry v roku 2013?','Košice',['Bratislava','Banská Bystrica','Trenčín'],'Titul zdieľali s francúzskym Marseille.'],
+['sg','Koľko obyvateľov má približne Slovensko?','5,4 milióna',['4,2 milióna','6,8 milióna','10,5 milióna'],'Počet obyvateľov sa dlhodobo drží okolo 5,4 milióna.'],
+['sg','Ktorý vrch je na slovenských euromincach 1, 2 a 5 centov?','Kriváň',['Gerlachovský štít','Veľký Rozsutec','Ďumbier'],'Na minciach 10, 20 a 50 centov je Bratislavský hrad, na 1 a 2 eurách štátny znak.'],
+
+['sk','Ako sa začína slovenská hymna?','Nad Tatrou sa blýska',['Kto za pravdu horí','Hej, Slováci','Tatry, Tatry'],'Text napísal Janko Matúška v roku 1844 na melódiu ľudovej piesne Kopala studienku.'],
+['sk','Kto je autorom textu slovenskej hymny?','Janko Matúška',['Ľudovít Štúr','Samo Chalupka','Pavol Országh Hviezdoslav'],'Matúška pieseň zložil počas odchodu študentov z Bratislavy na protest proti zosadeniu Štúra.'],
+['sk','Čo je na štátnom znaku Slovenska?','Biely dvojkríž na modrom trojvrší v červenom poli',['Tri modré vrchy v bielom poli','Červený orol na bielom poli','Zlatá koruna nad Tatrami'],'Dvojkríž sa spája s cyrilometodskou tradíciou.'],
+['sk','Kto napísal báseň Hájnikova žena?','Pavol Országh Hviezdoslav',['Ivan Krasko','Andrej Sládkovič','Ján Botto'],'Hviezdoslav je považovaný za najvýznamnejšieho slovenského básnika prelomu 19. a 20. storočia.'],
+['sk','Kto je autorom lyrickej skladby Marína?','Andrej Sládkovič',['Ján Botto','Ján Kollár','Janko Kráľ'],'Marína patrí k najdlhším ľúbostným básňam svetovej literatúry.'],
+['sk','Kto napísal Smrť Jánošíkovu?','Ján Botto',['Samo Chalupka','Janko Kráľ','Jozef Gregor Tajovský'],'Romantická balada z roku 1862 o poslednej noci Jánošíka.'],
+['sk','Kto je autorom románu Dom v stráni?','Martin Kukučín',['Janko Jesenský','Svetozár Hurban Vajanský','Ladislav Nádaši-Jégé'],'Kukučín (vlastným menom Matej Bencúr) dej zasadil na ostrov Brač v Chorvátsku.'],
+['sk','Kto napísal divadelnú hru Statky-zmätky?','Jozef Gregor Tajovský',['Ján Palárik','Ivan Stodola','Jonáš Záborský'],'Realistická dráma o dedinskej chudobe a nešťastnom manželstve.'],
+['sk','Kto napísal báseň Mor ho!?','Samo Chalupka',['Ján Botto','Andrej Sládkovič','Ľudovít Štúr'],'Báseň oslavuje odvahu slovenských junákov voči rímskemu cisárovi.'],
+['sk','Kto napísala román Ťapákovci?','Božena Slančíková-Timrava',['Terézia Vansová','Elena Maróthy-Šoltésová','Ľudmila Podjavorinská'],'Timrava kriticky zobrazila zaostalú dedinskú rodinu.'],
+['sk','Ktorý slovenský vynálezca si dal patentovať padák (1914)?','Štefan Banič',['Ján Bahýľ','Jozef Murgaš','Aurel Stodola'],'Banič, rodák zo Smoleníc, patent získal v USA.'],
+['sk','Kto sa preslávil vynálezmi v oblasti bezdrôtovej telegrafie?','Jozef Murgaš',['Štefan Banič','Wolfgang Kempelen','Ján Bahýľ'],'Kňaz a vynálezca Murgaš z Tajova získal v USA viacero patentov.'],
+['sk','Ktorý vynálezca z Bratislavy zostrojil šachový automat zvaný „Turek“?','Wolfgang Kempelen',['Maximilián Hell','Jozef Petzval','Ján Andrej Segner'],'Automat ovládal ukrytý človek. Kempelen zostrojil aj hovoriaci stroj.'],
+['sk','Ktorý slovenský astronóm má po sebe pomenovaný kráter na Mesiaci?','Maximilián Hell',['Milan Rastislav Štefánik','Ivan Bella','Ján Bahýľ'],'Hell, rodák zo Štiavnických Baní, viedol hvezdáreň vo Viedni.'],
+['sk','Ktorý svetoznámy umelec pop-artu mal rodičov z obce Miková?','Andy Warhol',['Roy Lichtenstein','Jean-Michel Basquiat','Keith Haring'],'V Medzilaborciach je Múzeum moderného umenia Andyho Warhola.'],
+['sk','Ktorý film získal ako prvý československý film Oscara (1966)?','Obchod na korze',['Ostře sledované vlaky','Tisícročná včela','Slnko v sieti'],'Réžia Ján Kadár a Elmar Klos, hlavné úlohy Jozef Kroner a Ida Kamińska.'],
+['sk','Kto režíroval film Tisícročná včela?','Juraj Jakubisko',['Štefan Uher','Martin Hollý','Dušan Hanák'],'Epická sága rodu Pichandovcov podľa románu Petra Jaroša.'],
+['sk','Ktorý slovenský ľudový nástroj je zapísaný v zozname UNESCO?','Fujara',['Gajdy','Cimbal','Píšťalka koncovka'],'Fujara a jej hudba je na zozname nehmotného dedičstva UNESCO od roku 2005.'],
+['sk','Ktorá obec je známa bielymi ornamentmi maľovanými na drevenice?','Čičmany',['Vlkolínec','Osturňa','Ždiar'],'Čičmany sú prvou pamiatkovou rezerváciou ľudovej architektúry na svete (1977).'],
+['sk','Ktoré jedlo je považované za slovenské národné jedlo?','Bryndzové halušky',['Kapustnica','Pirohy','Lokše'],'Bryndza je chránená ako Slovenská bryndza s označením EÚ.'],
+['sk','Ktorý slovenský vynálezca sa preslávil konštrukciou vrtuľníka?','Ján Bahýľ',['Štefan Banič','Jozef Murgaš','Aurel Stodola'],'Bahýľ si v roku 1895 dal patentovať vzduchoplavebný stroj – predchodcu vrtuľníka.'],
+['sk','Ktorý rodák z Liptovského Mikuláša sa preslávil výskumom parných turbín?','Aurel Stodola',['Jozef Petzval','Ján Bahýľ','Andrej Kmeť'],'Stodola pôsobil na ETH v Zürichu a jeho turbíny poháňali elektrárne po celom svete.'],
+['sk','Ktorý básnik napísal zbierku Nox et solitudo?','Ivan Krasko',['Vladimír Roy','Milan Rúfus','Emil Boleslav Lukáč'],'Krasko je hlavným predstaviteľom slovenskej moderny.'],
+
+['wg','Ktorý je najväčší oceán?','Tichý oceán',['Atlantický oceán','Indický oceán','Severný ľadový oceán'],'Pokrýva asi tretinu zemského povrchu.'],
+['wg','Ktorá hora je najvyššia na svete?','Mount Everest',['K2','Kančendženga','Makalu'],'Má 8 849 m a leží na hranici Nepálu a Číny.'],
+['wg','Ktorá je najväčšia horúca púšť sveta?','Sahara',['Gobi','Kalahari','Arabská púšť'],'Väčšia je len Antarktída, ktorá je technicky studená púšť.'],
+['wg','Ktorý štát je rozlohou najväčší?','Rusko',['Kanada','Čína','USA'],'Rusko má vyše 17 miliónov km².'],
+['wg','Ktorá krajina má od roku 2023 najviac obyvateľov?','India',['Čína','USA','Indonézia'],'India predbehla Čínu podľa odhadov OSN v roku 2023.'],
+['wg','Ktorý je najmenší štát sveta?','Vatikán',['Monako','San Maríno','Lichtenštajnsko'],'Má asi 0,44 km² a leží v Ríme.'],
+['wg','Aké je hlavné mesto Austrálie?','Canberra',['Sydney','Melbourne','Perth'],'Canberra bola postavená ako kompromis medzi Sydney a Melbourne.'],
+['wg','Aké je hlavné mesto Kanady?','Ottawa',['Toronto','Montreal','Vancouver'],'Ottawa leží v provincii Ontário.'],
+['wg','Aké je hlavné mesto Brazílie?','Brasília',['Rio de Janeiro','São Paulo','Salvador'],'Plánované mesto otvorili v roku 1960.'],
+['wg','Aké je hlavné mesto Turecka?','Ankara',['Istanbul','Izmir','Antalya'],'Ankara je hlavným mestom od roku 1923.'],
+['wg','Aké je hlavné mesto Nového Zélandu?','Wellington',['Auckland','Christchurch','Queenstown'],'Je to najjužnejšie hlavné mesto suverénneho štátu.'],
+['wg','Aké je hlavné mesto Maroka?','Rabat',['Casablanca','Marakéš','Fez'],'Casablanca je najväčšie mesto, ale vládne sa z Rabatu.'],
+['wg','Aké je hlavné mesto Švajčiarska (spolkové mesto)?','Bern',['Zürich','Ženeva','Bazilej'],'Švajčiarska ústava hlavné mesto nepozná, Bern je oficiálne „spolkové mesto“.'],
+['wg','Aké je hlavné mesto Nigérie?','Abuja',['Lagos','Kano','Ibadan'],'Abuja nahradila Lagos v roku 1991.'],
+['wg','Aké je hlavné mesto Kazachstanu?','Astana',['Almaty','Taškent','Biškek'],'Mesto sa v rokoch 2019–2022 volalo Nur-Sultan.'],
+['wg','Ktoré je najhlbšie jazero sveta?','Bajkal',['Tanganika','Kaspické more','Horné jazero'],'Bajkal je hlboký asi 1 640 m a obsahuje asi pätinu sladkej povrchovej vody sveta.'],
+['wg','Ktoré je rozlohou najväčšie jazero sveta?','Kaspické more',['Horné jazero','Viktóriino jazero','Bajkal'],'Napriek názvu je to jazero; má asi 370 000 km².'],
+['wg','Ktorý je najväčší ostrov sveta?','Grónsko',['Nová Guinea','Borneo','Madagaskar'],'Austrália sa počíta ako kontinent.'],
+['wg','Ako sa volá najhlbšie známe miesto oceánov?','Challengerova hlbina v Mariánskej priekope',['Portorická priekopa','Jávska priekopa','Tongská priekopa'],'Hĺbka je asi 10 900 m.'],
+['wg','Ktorý je najvyšší vodopád sveta?','Salto Ángel',['Niagarské vodopády','Viktóriine vodopády','Iguazú'],'Vo Venezuele padá voda z výšky 979 m.'],
+['wg','Cez koľko štátov tečie Dunaj?','10',['6','8','12'],'Nemecko, Rakúsko, Slovensko, Maďarsko, Chorvátsko, Srbsko, Rumunsko, Bulharsko, Moldavsko a Ukrajina.'],
+['wg','Ktoré miesto na súši je najnižšie na Zemi?','Breh Mŕtveho mora',['Údolie smrti','Kaspická nížina','Danakilská priehlbina'],'Hladina Mŕtveho mora leží asi 430 m pod hladinou oceánu.'],
+['wg','Ktorá je najvyššia hora Afriky?','Kilimandžáro',['Mount Kenya','Rwenzori','Atlas'],'Kilimandžáro (5 895 m) leží v Tanzánii.'],
+['wg','Ktorá je najvyššia hora Ameriky?','Aconcagua',['Denali','Chimborazo','Huascarán'],'Aconcagua (asi 6 961 m) leží v argentínskych Andách.'],
+['wg','Ktoré dve oceány spája Panamský prieplav?','Atlantický a Tichý',['Atlantický a Indický','Tichý a Indický','Atlantický a Severný ľadový'],'Prieplav otvorili v roku 1914.'],
+['wg','Ktoré moria spája Suezský prieplav?','Stredozemné a Červené more',['Čierne a Stredozemné more','Červené a Arabské more','Stredozemné a Kaspické more'],'Otvorili ho v roku 1869.'],
+['wg','Ktoré veľkomesto leží na dvoch kontinentoch?','Istanbul',['Káhira','Moskva','Atény'],'Bospor delí Istanbul na európsku a ázijskú časť.'],
+['wg','V ktorej krajine leží chrámový komplex Angkor Vat?','Kambodža',['Thajsko','Vietnam','Laos'],'Je to najväčšia náboženská stavba sveta a je aj na vlajke Kambodže.'],
+['wg','V ktorej krajine je Machu Picchu?','Peru',['Bolívia','Ekvádor','Čile'],'Inské mesto v Andách objavil pre svet Hiram Bingham v roku 1911.'],
+['wg','V ktorej krajine leží skalné mesto Petra?','Jordánsko',['Egypt','Sýria','Izrael'],'Vytesali ho Nabatejci.'],
+['wg','V ktorom meste stojí Tádž Mahal?','Ágra',['Dillí','Džajpur','Bombaj'],'Mauzóleum dal postaviť mughalský cisár Šáh Džahán pre manželku Mumtáz Mahal.'],
+['wg','Ktorá rieka preteká Parížom?','Seina',['Loira','Rhôna','Garonne'],'Seina sa vlieva do Lamanšského prielivu.'],
+
+['wh','V ktorom roku zanikla Západorímska ríša?','476',['410','1453','800'],'Germán Odoaker zosadil posledného cisára Romula Augustula.'],
+['wh','Kedy dobyli Osmani Konštantínopol?','1453',['1389','1526','1683'],'Tým zanikla Východorímska (Byzantská) ríša.'],
+['wh','V ktorom roku doplával Kolumbus do Ameriky?','1492',['1453','1517','1522'],'Plavil sa v službách španielskych panovníkov.'],
+['wh','Kto viedol výpravu, ktorá ako prvá oboplávala Zem (1519–1522)?','Fernão de Magalhães',['Vasco da Gama','James Cook','Francis Drake'],'Magalhães zahynul na Filipínach; výpravu dokončil Juan Sebastián Elcano.'],
+['wh','Ktorá udalosť odštartovala prvú svetovú vojnu?','Atentát na Františka Ferdinanda v Sarajeve',['Napadnutie Poľska','Potopenie Titanicu','Ruská revolúcia'],'Atentát sa stal 28. júna 1914.'],
+['wh','Ako sa začala druhá svetová vojna v Európe?','Napadnutím Poľska Nemeckom 1. 9. 1939',['Útokom na Pearl Harbor','Anexiou Rakúska','Okupáciou Čiech a Moravy'],'Útok na Pearl Harbor (1941) zatiahol do vojny USA.'],
+['wh','Kedy sa skončila druhá svetová vojna v Európe?','8. mája 1945',['2. septembra 1945','9. novembra 1945','1. mája 1945'],'Vojna v Ázii skončila kapituláciou Japonska 2. 9. 1945.'],
+['wh','Kedy padol Berlínsky múr?','9. novembra 1989',['17. novembra 1989','3. októbra 1990','13. augusta 1961'],'13. 8. 1961 sa múr začal stavať; Nemecko sa zjednotilo 3. 10. 1990.'],
+['wh','Kto bol prvým človekom vo vesmíre?','Jurij Gagarin',['Neil Armstrong','Alexej Leonov','John Glenn'],'Gagarin obletel Zem 12. apríla 1961 v lodi Vostok 1.'],
+['wh','Kto ako prvý vstúpil na Mesiac?','Neil Armstrong',['Buzz Aldrin','Michael Collins','Jurij Gagarin'],'Stalo sa to 20. júla 1969 počas misie Apollo 11.'],
+['wh','Ktorou udalosťou sa symbolicky začala Francúzska revolúcia?','Dobytím Bastily 14. júla 1789',['Popravou Ľudovíta XVI.','Korunováciou Napoleona','Bitkou pri Waterloo'],'14. júl je francúzskym štátnym sviatkom.'],
+['wh','V ktorom roku prijali USA Deklaráciu nezávislosti?','1776',['1789','1812','1865'],'Hlavným autorom bol Thomas Jefferson; 4. júl je Deň nezávislosti.'],
+['wh','Kto bol prvým prezidentom USA?','George Washington',['Thomas Jefferson','John Adams','Abraham Lincoln'],'Úrad zastával v rokoch 1789–1797.'],
+['wh','Kde sa odohrala bitka troch cisárov (1805)?','Pri Slavkove na Morave',['Pri Waterloo','Pri Lipsku','Pri Borodine'],'Napoleon tu porazil rakúskeho a ruského cisára.'],
+['wh','V ktorej bitke bol definitívne porazený Napoleon (1815)?','Pri Waterloo',['Pri Slavkove','Pri Lipsku','Pri Trafalgare'],'Waterloo leží v dnešnom Belgicku.'],
+['wh','Ktorý anglický dokument z roku 1215 obmedzil moc kráľa?','Magna Charta',['Listina práv','Habeas corpus','Zlatá bula'],'Podpísal ju kráľ Ján Bezzemok.'],
+['wh','Kto vynašiel kníhtlač s pohyblivými písmenami v Európe (okolo 1450)?','Johannes Gutenberg',['William Caxton','Aldus Manutius','Leonardo da Vinci'],'Najznámejšou tlačou je Gutenbergova Biblia.'],
+['wh','V ktorom roku zverejnil Martin Luther 95 téz?','1517',['1492','1555','1618'],'Začiatok reformácie.'],
+['wh','V ktorom roku sa potopil Titanic?','1912',['1905','1915','1921'],'Loď narazila do ľadovca na prvej plavbe v noci zo 14. na 15. apríla.'],
+['wh','Kto založil Mongolskú ríšu?','Džingischán',['Kublajchán','Attila','Tamerlán'],'Ríša sa stala najväčšou súvislou ríšou v dejinách.'],
+['wh','Ktorý babylonský kráľ dal spísať jeden z najstarších zákonníkov?','Chammurapi',['Nabuchodonozor II.','Sargon Akkadský','Gilgameš'],'Zákonník je vytesaný na čadičovej stéle, dnes v Louvri.'],
+['wh','Kedy sa rozpadol Sovietsky zväz?','1991',['1989','1985','1993'],'Michail Gorbačov odstúpil 25. decembra 1991.'],
+['wh','V ktorom roku vznikla OSN?','1945',['1919','1948','1955'],'Charta OSN bola podpísaná v San Franciscu.'],
+['wh','Kedy sa stala havária v Černobyle?','1986',['1979','1991','1982'],'Reaktor č. 4 explodoval 26. apríla 1986.'],
+['wh','Ktorému faraónovi patrí Veľká pyramída v Gíze?','Chufu (Cheops)',['Ramesse II.','Tutanchamon','Chafre'],'Je jediným zachovaným zo siedmich divov starovekého sveta.'],
+['wh','Kde sa konali prvé novoveké olympijské hry (1896)?','V Aténach',['V Paríži','V Olympii','V Londýne'],'Iniciátorom bol Pierre de Coubertin.'],
+['wh','Ktorý kartáginský vojvodca prešiel so slonmi cez Alpy?','Hannibal',['Hamilkar','Scipio','Spartakus'],'Stalo sa to v druhej púnskej vojne (218 pred n. l.).'],
+['wh','Ktorý panovník vybudoval ríšu od Grécka po Indiu (4. stor. pred n. l.)?','Alexander Veľký',['Dareios I.','Július Caesar','Filip II.'],'Zomrel v Babylone vo veku 32 rokov.'],
+
+['vp','Aká je chemická značka zlata?','Au',['Ag','Go','Zn'],'Z latinského aurum. Ag je striebro (argentum).'],
+['vp','Aká je chemická značka železa?','Fe',['Ir','Ze','F'],'Z latinského ferrum.'],
+['vp','Aká je chemická značka sodíka?','Na',['So','S','Sd'],'Z latinského natrium. S je síra.'],
+['vp','Ktorá planéta je najväčšia v slnečnej sústave?','Jupiter',['Saturn','Neptún','Urán'],'Jupiter je hmotnejší ako všetky ostatné planéty dokopy.'],
+['vp','Ktorá planéta je najbližšie k Slnku?','Merkúr',['Venuša','Mars','Zem'],'Obeh okolo Slnka mu trvá len 88 dní.'],
+['vp','Ktorá planéta má najhorúcejší povrch?','Venuša',['Merkúr','Mars','Jupiter'],'Hustá atmosféra z CO₂ spôsobuje skleníkový efekt, povrch má asi 460 °C.'],
+['vp','Koľko planét má slnečná sústava?','8',['9','7','10'],'Pluto bolo v roku 2006 preradené medzi trpasličie planéty.'],
+['vp','Aká je približná rýchlosť svetla vo vákuu?','300 000 km/s',['30 000 km/s','3 000 km/s','1 080 km/h'],'Presne 299 792 458 m/s.'],
+['vp','Ktorý prírodný materiál je najtvrdší?','Diamant',['Korund','Kremeň','Titán'],'Na Mohsovej stupnici tvrdosti má hodnotu 10.'],
+['vp','Koľko kostí má dospelý človek?','206',['186','230','312'],'Novorodenec ich má viac; časť z nich neskôr zrastie.'],
+['vp','Ktorý je najväčší orgán ľudského tela?','Koža',['Pečeň','Pľúca','Mozog'],'Najväčším vnútorným orgánom je pečeň.'],
+['vp','Koľko chromozómov má bežná ľudská bunka?','46',['23','44','48'],'Sú to 23 páry; pohlavné bunky majú 23 chromozómov.'],
+['vp','Koľko dutín má ľudské srdce?','4',['2','3','6'],'Dve predsiene a dve komory.'],
+['vp','Kto objavil penicilín?','Alexander Fleming',['Louis Pasteur','Robert Koch','Edward Jenner'],'Objav sa datuje do roku 1928.'],
+['vp','Kto formuloval teóriu relativity?','Albert Einstein',['Isaac Newton','Niels Bohr','Max Planck'],'Špeciálna teória je z roku 1905, všeobecná z roku 1915.'],
+['vp','Kto zostavil periodickú tabuľku prvkov?','Dmitrij Mendelejev',['Antoine Lavoisier','John Dalton','Marie Curie'],'Mendelejev predpovedal aj vlastnosti ešte neobjavených prvkov.'],
+['vp','Ktorá vedkyňa získala Nobelovu cenu z fyziky aj z chémie?','Marie Curie-Skłodowská',['Lise Meitner','Rosalind Franklin','Irène Joliot-Curie'],'Fyzika 1903, chémia 1911.'],
+['vp','Kto v roku 1953 opísal štruktúru DNA ako dvojzávitnicu?','Watson a Crick',['Darwin a Wallace','Mendel a Morgan','Pasteur a Koch'],'Dôležité podklady poskytli röntgenové snímky Rosalind Franklinovej.'],
+['vp','Ktoré zviera je najväčšie, aké kedy žilo?','Vráskavec obrovský (modrá veľryba)',['Brachiosaurus','Vorvaň','Africký slon'],'Môže merať vyše 30 m a vážiť vyše 150 ton.'],
+['vp','Ktoré suchozemské zviera je najrýchlejšie?','Gepard',['Antilopa vidlorohá','Lev','Kôň'],'Na krátku vzdialenosť dosiahne okolo 100 km/h.'],
+['vp','Ktorý plyn tvorí najväčšiu časť zemskej atmosféry?','Dusík',['Kyslík','Oxid uhličitý','Argón'],'Dusík tvorí asi 78 %, kyslík asi 21 %.'],
+['vp','Ktorá hviezda je po Slnku najbližšie k Zemi?','Proxima Centauri',['Sírius','Polárka','Vega'],'Je vzdialená asi 4,2 svetelného roka.'],
+['vp','Ako sa volá jednotka elektrického odporu?','Ohm',['Volt','Ampér','Watt'],'Pomenovaná po Georgovi Simonovi Ohmovi.'],
+['vp','Ktorý fyzik formuloval zákon všeobecnej gravitácie?','Isaac Newton',['Galileo Galilei','Johannes Kepler','Albert Einstein'],'Principia vyšli v roku 1687.'],
+['vp','Aký je vzorec vody?','H₂O',['CO₂','H₂O₂','HO'],'Dva atómy vodíka a jeden kyslíka. H₂O₂ je peroxid vodíka.'],
+['vp','Ktorý kov je pri izbovej teplote tekutý?','Ortuť',['Gálium','Cín','Olovo'],'Ortuť tuhne až pri −39 °C. Gálium sa topí v dlani (asi 30 °C).'],
+
+['ul','Kto namaľoval Monu Lisu?','Leonardo da Vinci',['Raffael','Michelangelo','Sandro Botticelli'],'Obraz visí v Louvri v Paríži.'],
+['ul','Kto namaľoval Hviezdnu noc?','Vincent van Gogh',['Claude Monet','Paul Gauguin','Paul Cézanne'],'Obraz vznikol v roku 1889 v ústave v Saint-Rémy.'],
+['ul','Kto namaľoval obraz Guernica?','Pablo Picasso',['Salvador Dalí','Joan Miró','Francisco Goya'],'Obraz zachytáva bombardovanie baskického mesta v roku 1937.'],
+['ul','Kto vymaľoval strop Sixtínskej kaplnky?','Michelangelo',['Leonardo da Vinci','Raffael','Tizian'],'Práca trvala v rokoch 1508–1512.'],
+['ul','Kto namaľoval Výkrik?','Edvard Munch',['Gustav Klimt','Egon Schiele','Wassily Kandinsky'],'Munch bol nórsky maliar; existuje niekoľko verzií obrazu.'],
+['ul','Kto namaľoval Dievča s perlou?','Jan Vermeer',['Rembrandt','Frans Hals','Peter Paul Rubens'],'Obraz je v múzeu Mauritshuis v Haagu.'],
+['ul','Kto napísal Rómea a Júliu?','William Shakespeare',['Christopher Marlowe','Molière','Charles Dickens'],'Tragédia sa odohráva vo Verone.'],
+['ul','Kto napísal Dona Quijota?','Miguel de Cervantes',['Lope de Vega','Gabriel García Márquez','Federico García Lorca'],'Prvý diel vyšiel v roku 1605.'],
+['ul','Kto napísal Vojnu a mier?','Lev Nikolajevič Tolstoj',['Fiodor Dostojevskij','Anton Čechov','Ivan Turgenev'],'Román sa odohráva počas napoleonských vojen.'],
+['ul','Kto napísal román 1984?','George Orwell',['Aldous Huxley','Ray Bradbury','H. G. Wells'],'Orwell napísal aj Zvieraciu farmu.'],
+['ul','Kto napísal Malého princa?','Antoine de Saint-Exupéry',['Jules Verne','Victor Hugo','Albert Camus'],'Autor bol pilot; kniha vyšla v roku 1943.'],
+['ul','Kto napísal Božskú komédiu?','Dante Alighieri',['Giovanni Boccaccio','Francesco Petrarca','Torquato Tasso'],'Skladá sa z Pekla, Očistca a Raja.'],
+['ul','Kto napísal Zločin a trest?','Fiodor Michajlovič Dostojevskij',['Lev Tolstoj','Nikolaj Gogoľ','Michail Bulgakov'],'Hlavnou postavou je študent Raskoľnikov.'],
+['ul','Ktorý antický autor je pripisovaný ako autor Iliady a Odysey?','Homér',['Vergílius','Sofokles','Ovídius'],'Vergílius napísal Aeneidu.'],
+['ul','Kto napísal román Proces?','Franz Kafka',['Thomas Mann','Hermann Hesse','Robert Musil'],'Vyšiel posmrtne v roku 1925.'],
+['ul','Kto napísal Osudy dobrého vojaka Švejka?','Jaroslav Hašek',['Karel Čapek','Bohumil Hrabal','Milan Kundera'],'Ilustrácie vytvoril Josef Lada.'],
+['ul','Kto zložil Štyri ročné obdobia?','Antonio Vivaldi',['Johann Sebastian Bach','Georg Friedrich Händel','Joseph Haydn'],'Štyri husľové koncerty z roku 1725.'],
+['ul','Melódia ktorého skladateľa je hymnou Európskej únie?','Ludwig van Beethoven',['Wolfgang Amadeus Mozart','Joseph Haydn','Franz Schubert'],'Je to Óda na radosť z 9. symfónie.'],
+['ul','Kto zložil operu Čarovná flauta?','Wolfgang Amadeus Mozart',['Giuseppe Verdi','Richard Wagner','Giacomo Puccini'],'Premiéra bola vo Viedni v roku 1791.'],
+['ul','Kto napísal Sto rokov samoty?','Gabriel García Márquez',['Mario Vargas Llosa','Jorge Luis Borges','Isabel Allende'],'Dej sa odohráva vo vymyslenom mestečku Macondo.'],
+['ul','Kto napísal Pána prsteňov?','J. R. R. Tolkien',['C. S. Lewis','J. K. Rowlingová','George R. R. Martin'],'Trilógia vyšla v rokoch 1954–1955.'],
+['ul','Kto napísal Fausta?','Johann Wolfgang Goethe',['Friedrich Schiller','Heinrich Heine','Thomas Mann'],'Na dráme pracoval takmer celý život.'],
+['ul','Kto zložil cyklus symfonických básní Moja vlasť (s Vltavou)?','Bedřich Smetana',['Antonín Dvořák','Leoš Janáček','Bohuslav Martinů'],'Dvořák zložil Symfóniu z Nového sveta.'],
+
+['sp','Ktorá krajina vyhrala najviac majstrovstiev sveta vo futbale?','Brazília',['Nemecko','Taliansko','Argentína'],'Brazília má 5 titulov (1958, 1962, 1970, 1994, 2002).'],
+['sp','Kde sa konali prvé majstrovstvá sveta vo futbale (1930)?','V Uruguaji',['V Brazílii','V Taliansku','V Anglicku'],'Domáci Uruguaj aj vyhral.'],
+['sp','Aká dlhá je maratónska trať?','42,195 km',['40 km','42 km','45,5 km'],'Dĺžka sa ustálila po OH v Londýne 1908.'],
+['sp','Na akom povrchu sa hrá Wimbledon?','Na tráve',['Na antuke','Na tvrdom povrchu','Na koberci'],'Roland Garros sa hrá na antuke.'],
+['sp','Koľko hráčov jedného tímu je v hokeji naraz na ľade (vrátane brankára)?','6',['5','7','11'],'Päť korčuliarov a brankár.'],
+['sp','Koľko hráčov má basketbalový tím naraz na ihrisku?','5',['6','7','4'],'Volejbal sa hrá so šiestimi hráčmi.'],
+['sp','Kto získal najviac olympijských medailí v histórii?','Michael Phelps',['Larisa Latyninová','Usain Bolt','Carl Lewis'],'Americký plavec ich má 28, z toho 23 zlatých.'],
+['sp','Aký je svetový rekord Usaina Bolta v behu na 100 m?','9,58 s',['9,69 s','9,72 s','9,49 s'],'Zabehol ho v Berlíne v roku 2009.'],
+['sp','Koľko kruhov je v olympijskom symbole?','5',['4','6','7'],'Symbolizujú spojenie piatich obývaných kontinentov.'],
+['sp','Kto získal prvé olympijské zlato pre samostatné Slovensko?','Michal Martikán',['Elena Kaliská','Jozef Pribilinec','Anastasia Kuzminová'],'Martikán vyhral vodný slalom C1 na OH v Atlante 1996.'],
+['sp','Kedy vyhrali slovenskí hokejisti majstrovstvá sveta?','2002',['1998','2000','2012'],'Vo finále v Göteborgu porazili Rusko 4:3. V roku 2000 a 2012 získali striebro.'],
+['sp','Koľkokrát za sebou sa Peter Sagan stal majstrom sveta v cestných pretekoch?','3-krát',['2-krát','4-krát','5-krát'],'V rokoch 2015, 2016 a 2017 – ako prvý v histórii trikrát za sebou.'],
+['sp','Ktorá slovenská lyžiarka získala veľký krištáľový glóbus (2021) a olympijské zlato v slalome (2022)?','Petra Vlhová',['Veronika Velez-Zuzulová','Zuzana Rehák Štefečeková','Anastasia Kuzminová'],'Vlhová je rodáčka z Liptovského Mikuláša.'],
+['sp','Kto získal prvé zimné olympijské zlato pre Slovensko (2010)?','Anastasia Kuzminová',['Petra Vlhová','Pavol Hurajt','Martina Halinárová'],'Biatlonistka vyhrala šprint vo Vancouveri.'],
+['sp','V ktorej disciplíne získal Matej Tóth olympijské zlato v Riu 2016?','Chôdza na 50 km',['Maratón','Chôdza na 20 km','Desaťboj'],'Je majstrom sveta z roku 2015 v rovnakej disciplíne.'],
+['sp','Ktorú európsku trofej získal Slovan Bratislava v roku 1969?','Pohár víťazov pohárov',['Pohár UEFA','Pohár majstrov európskych krajín','Superpohár UEFA'],'Vo finále v Bazileji porazil FC Barcelona 3:2.'],
+['sp','V ktorom meste sa narodila tenistka Martina Hingisová?','V Košiciach',['V Bratislave','V Prahe','V Zürichu'],'Najmladšia svetová jednotka v histórii tenisu vyrastala vo Švajčiarsku.'],
+['sp','V ktorom športe sa jazdí Tour de France?','Cestná cyklistika',['Motokros','Bežecký maratón','Rely'],'Prvý ročník sa konal v roku 1903.'],
+['sp','Koľko minút trvá riadny hrací čas futbalového zápasu?','90',['80','60','100'],'Dva polčasy po 45 minút.'],
+['sp','Koľko trvá jedna tretina v ľadovom hokeji (čistý čas)?','20 minút',['15 minút','25 minút','30 minút'],'Zápas má tri tretiny.']
+];
+
+
+const hash=s=>{let h=5381;for(const ch of s)h=(h*33+ch.charCodeAt(0))>>>0;return h.toString(36)};
+const CARDS=Q.map(([c,q,a,w,n])=>({id:hash(c+'|'+q),c,q,a,w,n}));
+const BYID=Object.fromEntries(CARDS.map(x=>[x.id,x]));
+const N=CARDS.length;
+const STEPS=[0,1,3,7,16,35,80];
+const NEW_PER_DAY=8, MAX_REV=20;
+const RANKS=[[0,'Nováčik'],[5,'Zvedavec'],[15,'Pátrač'],[35,'Bystrá hlava'],[60,'Rytier vedomostí'],[100,'Majster kvízov'],[150,'Veľmajster'],[Math.round(N*.9),'Kráľ kvízov']];
+
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ds(new Date());
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ds(new Date(y,m-1,d+n))};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=id=>document.getElementById(id);
+
+const KEY='kralkvizov.v1';
+let S={cards:{},days:{},streak:{last:'',n:0},t:0};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+
+let remote=null, remoteReady=false, writing=Promise.resolve(), wTimer=0;
+function save(){
+ S.t=Date.now();
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(remote&&remoteReady){clearTimeout(wTimer);wTimer=setTimeout(()=>{const copy=JSON.parse(JSON.stringify(S));writing=writing.then(()=>remote.set(copy)).catch(()=>{})},1200)}
+}
+function merge(r){
+ if(!r||typeof r!=='object')return;
+ const rc=r.cards||{};
+ for(const id in rc){const a=S.cards[id],b=rc[id];if(b&&(!a||(b.t||0)>(a.t||0)))S.cards[id]=b}
+ const rd=r.days||{};for(const d in rd)S.days[d]=Math.max(S.days[d]||0,rd[d]||0);
+ const rs=r.streak||{};if(rs.last&&(rs.last>S.streak.last||(rs.last===S.streak.last&&rs.n>S.streak.n)))S.streak={last:rs.last,n:rs.n};
+}
+
+const due=x=>{const s=S.cards[x.id];return s&&s.d<=today()};
+const isNew=x=>!S.cards[x.id];
+const mastered=x=>{const s=S.cards[x.id];return s&&s.b>=3};
+const introducedToday=()=>Object.values(S.cards).filter(s=>s.f===today()).length;
+
+function rankInfo(m){let i=0;while(i+1<RANKS.length&&m>=RANKS[i+1][0])i++;return i}
+
+function renderHome(){
+ const m=CARDS.filter(mastered).length, seen=Object.keys(S.cards).filter(k=>BYID[k]).length;
+ const ri=rankInfo(m);
+ $('rank').textContent=RANKS[ri][1];
+ if(ri+1<RANKS.length){const [lo]=RANKS[ri],[hi,nm]=RANKS[ri+1];$('next').textContent='ďalej: '+nm+' pri '+hi+' zvládnutých';$('meter').style.width=Math.round((m-lo)/(hi-lo)*100)+'%'}
+ else{$('next').textContent='najvyššia hodnosť – udržte si korunu';$('meter').style.width='100%'}
+ const st=liveStreak();
+ $('fStreak').textContent=st;$('fStreakW').textContent=dni(st);$('fMast').textContent=m;$('fSeen').textContent=seen;$('fAll').textContent=N;
+ const nd=CARDS.filter(due).length, nn=Math.min(NEW_PER_DAY-introducedToday(),CARDS.filter(isNew).length);
+ const nNew=Math.max(0,nn);
+ const doneToday=S.days[today()]||0;
+ if(nd+nNew===0){
+  $('sTitle').textContent='Na dnes splnené';
+  const left=CARDS.filter(isNew).length;
+  $('sInfo').textContent=(doneToday?'Dnes ste zodpovedali '+doneToday+' otázok. ':'')+'Opakovanie pribudne zajtra.'+(left?' Ak máte chuť, naučte sa ďalšie nové fakty.':' Všetky fakty už poznáte – udržiavajte ich opakovaním.');
+  extra=left>0;$('go').disabled=!left;$('go').textContent=left?'Ďalších '+Math.min(NEW_PER_DAY,left)+' nových faktov':'Zajtra pokračujeme';
+ }else{
+  $('sTitle').textContent='Dnešný tréning';
+  $('sInfo').textContent=(nd?Math.min(nd,MAX_REV)+' na zopakovanie':'Nič na opakovanie')+(nNew?' · '+nNew+' nových faktov':'')+'. Zaberie to asi '+Math.max(2,Math.round((Math.min(nd,MAX_REV)+nNew)*0.25))+' minút.';
+  extra=false;$('go').disabled=false;$('go').textContent=doneToday?'Pokračovať v tréningu':'Začať tréning';
+ }
+ // week
+ const days=[];for(let i=6;i>=0;i--)days.push(addDays(today(),-i));
+ const mx=Math.max(10,...days.map(d=>S.days[d]||0));
+ const wd=['ne','po','ut','st','št','pi','so'];
+ $('week').innerHTML=days.map((d,i)=>{const v=S.days[d]||0;const [y,mo,da]=d.split('-').map(Number);return `<div class="${i===6?'today':''}" title="${v} otázok"><small>${v||''}</small><span style="height:${Math.round(v/mx*70)}%"></span>${wd[new Date(y,mo-1,da).getDay()]}</div>`}).join('');
+ const tot=days.reduce((a,d)=>a+(S.days[d]||0),0);
+ $('wkInfo').textContent=tot?'Spolu '+tot+' odpovedí za týždeň.':'Zatiaľ žiadne odpovede – prvý tréning trvá pár minút.';
+ // cats
+ $('cats').innerHTML=Object.entries(CATS).map(([k,nm])=>{
+  const xs=CARDS.filter(x=>x.c===k), mm=xs.filter(mastered).length, ll=xs.filter(x=>S.cards[x.id]&&!mastered(x)).length, dd=xs.filter(due).length;
+  return `<button class="cat" data-cat="${k}"><strong>${esc(nm)}</strong><div class="bar"><i class="m" style="width:${mm/xs.length*100}%"></i><i class="l" style="width:${ll/xs.length*100}%"></i></div><small>${mm} z ${xs.length} zvládnutých${dd?' · '+dd+' na opakovanie':''}</small></button>`}).join('');
+ const weak=CARDS.filter(x=>{const s=S.cards[x.id];return s&&s.w>0}).length;
+ $('weak').disabled=!weak;$('weak').textContent=weak?'Moje slabiny ('+weak+')':'Moje slabiny (zatiaľ žiadne)';
+}
+const dni=n=>n===1?'deň':n>=2&&n<=4?'dni':'dní';
+function liveStreak(){const s=S.streak;if(!s.last)return 0;if(s.last===today()||s.last===addDays(today(),-1))return s.n;return 0}
+
+// session
+let sess=null;
+function startSession(mode,list,label){
+ if(!list.length)return;
+ sess={mode,label,list:list.map(x=>x.id),i:0,ok:0,answered:0,missed:[],requeued:{},locked:false};
+ show('quiz');nextCard();
+}
+let extra=false;
+function daily(){
+ const rev=shuffle(CARDS.filter(due)).sort((a,b)=>S.cards[a.id].d<S.cards[b.id].d?-1:1).slice(0,MAX_REV);
+ const k=extra?NEW_PER_DAY:Math.max(0,NEW_PER_DAY-introducedToday());
+ // nové otázky rovnomerne z kategórií
+ const byCat={};for(const x of shuffle(CARDS.filter(isNew)))(byCat[x.c]=byCat[x.c]||[]).push(x);
+ const nw=[];const keys=shuffle(Object.keys(byCat));
+ while(nw.length<k&&keys.some(c=>byCat[c].length))for(const c of keys){if(nw.length>=k)break;if(byCat[c].length)nw.push(byCat[c].pop())}
+ const mix=[];const r=rev.slice(),n=nw.slice();
+ while(r.length||n.length){if(r.length)mix.push(r.shift());if(r.length)mix.push(r.shift());if(n.length)mix.push(n.shift())}
+ startSession('daily',mix,extra?'Nové fakty navyše':'Dnešný tréning');
+}
+function practice(cat){
+ const xs=CARDS.filter(x=>x.c===cat);
+ const score=x=>{const s=S.cards[x.id];if(!s)return 1+Math.random();if(due(x))return Math.random();return 2+s.b+Math.random()};
+ startSession('practice',xs.sort((a,b)=>score(a)-score(b)).slice(0,10),CATS[cat]);
+}
+function blitz(){startSession('practice',shuffle(CARDS).slice(0,10),'Bleskovka')}
+function weakest(){
+ const xs=CARDS.filter(x=>{const s=S.cards[x.id];return s&&s.w>0}).sort((a,b)=>{const A=S.cards[a.id],B=S.cards[b.id];return (B.w/(B.c+B.w))-(A.w/(A.c+A.w))||A.b-B.b});
+ startSession('practice',xs.slice(0,10),'Moje slabiny');
+}
+
+let cur=null,order=[];
+function nextCard(){
+ if(sess.i>=sess.list.length)return finish();
+ cur=BYID[sess.list[sess.i]];sess.locked=false;
+ order=shuffle([cur.a,...cur.w]);
+ $('qMode').textContent=sess.label;
+ $('qCount').textContent=(sess.i+1)+' / '+sess.list.length;
+ $('qProg').style.width=(sess.i/sess.list.length*100)+'%';
+ const nw=isNew(cur);
+ $('qTag').textContent=nw?'Nový fakt · '+CATS[cur.c]:CATS[cur.c];
+ $('qTag').className='tag'+(nw?' new':'');
+ $('qText').textContent=cur.q;
+ $('opts').innerHTML=order.map((o,i)=>`<button class="opt" data-i="${i}"><kbd>${i+1}</kbd><span>${esc(o)}</span></button>`).join('');
+ $('fb').className='fb hide';$('nextQ').classList.add('hide');
+ $('opts').querySelector('button')?.focus({preventScroll:true});
+}
+function answer(i){
+ if(sess.locked)return;sess.locked=true;
+ const pick=order[i],ok=pick===cur.a;
+ [...$('opts').children].forEach((b,j)=>{b.disabled=true;if(order[j]===cur.a)b.classList.add('ok');else if(j===i)b.classList.add('bad');else b.classList.add('dim')});
+ const t=today(),prev=S.cards[cur.id];
+ const s=prev?{...prev}:{b:0,d:t,c:0,w:0,f:t};
+ const wasDue=!prev||prev.d<=t;
+ let msg;
+ if(ok){
+  s.c++;
+  if(wasDue&&!sess.requeued[cur.id]){s.b=Math.min(s.b+1,STEPS.length-1);s.d=addDays(t,STEPS[s.b])}
+  else if(sess.requeued[cur.id]){s.d=addDays(t,1)}
+  msg='Správne!';
+ }else{
+  s.w++;s.b=0;s.d=addDays(t,1);
+  msg='Nie tak celkom – správne je: '+cur.a;
+  if(!sess.missed.includes(cur.id))sess.missed.push(cur.id);
+  if(!sess.requeued[cur.id]){sess.requeued[cur.id]=1;sess.list.push(cur.id)}
+ }
+ s.t=Date.now();S.cards[cur.id]=s;
+ if(ok&&!sess.requeued[cur.id])sess.ok++;
+ sess.answered++;
+ S.days[t]=(S.days[t]||0)+1;
+ if(S.streak.last!==t){S.streak={last:t,n:S.streak.last===addDays(t,-1)?S.streak.n+1:1}}
+ save();
+ const when=s.d===addDays(t,1)?'zajtra':'o '+STEPS[s.b]+' dní';
+ $('fb').className='fb'+(ok?'':' no');
+ $('fb').innerHTML=`<b>${esc(msg)}</b><p>${esc(cur.n)}</p><small>${ok&&!wasDue?'Precvičené mimo plánu – opakovanie zostáva podľa plánu.':'Ďalšie opakovanie: '+when+'.'}${!ok&&sess.requeued[cur.id]&&sess.list.indexOf(cur.id)!==sess.i?' Otázka sa ešte raz vráti na konci tohto kola.':''}</small>`;
+ $('nextQ').classList.remove('hide');$('nextQ').focus({preventScroll:true});
+}
+function finish(){
+ const first=sess.list.length-Object.keys(sess.requeued).length;
+ $('qProg').style.width='100%';
+ show('end');
+ const pct=first?Math.round(sess.ok/first*100):0;
+ $('eScore').textContent=sess.ok+' / '+first;
+ $('eTitle').textContent=pct>=90?'Kráľovský výkon':pct>=70?'Výborne':pct>=50?'Dobrý základ':'Každá chyba sa počíta';
+ const m=CARDS.filter(mastered).length;
+ $('eInfo').textContent='Na prvý pokus správne '+pct+' %. Zvládnutých faktov celkom: '+m+'. Séria: '+liveStreak()+' '+dni(liveStreak())+' v rade.';
+ if(sess.missed.length){$('eMiss').classList.remove('hide');$('eMiss').innerHTML='<b>Na zapamätanie</b><ul>'+sess.missed.map(id=>{const x=BYID[id];return `<li>${esc(x.q)} – <b>${esc(x.a)}</b></li>`}).join('')+'</ul>'}
+ else $('eMiss').classList.add('hide');
+ sess=null;
+}
+function show(v){for(const s of ['home','quiz','end'])$(s).classList.toggle('hide',s!==v);if(v==='home')renderHome();window.scrollTo(0,0)}
+
+$('go').addEventListener('click',daily);
+$('blitz').addEventListener('click',blitz);
+$('weak').addEventListener('click',weakest);
+$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b)practice(b.dataset.cat)});
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)answer(+b.dataset.i)});
+$('nextQ').addEventListener('click',()=>{sess.i++;nextCard()});
+$('quit').addEventListener('click',()=>{sess=null;show('home')});
+$('eBack').addEventListener('click',()=>show('home'));
+document.addEventListener('keydown',e=>{
+ if(!sess||$('quiz').classList.contains('hide')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(!sess.locked&&/^[1-4]$/.test(e.key)){e.preventDefault();answer(+e.key-1)}
+ else if(sess.locked&&e.key==='Enter'&&document.activeElement!==$('nextQ')){e.preventDefault();sess.i++;nextCard()}
+});
+$('reset').addEventListener('click',()=>{try{$('dlg').showModal()}catch(e){}});
+$('dNo').addEventListener('click',()=>$('dlg').close());
+$('dYes').addEventListener('click',()=>{S={cards:{},days:{},streak:{last:'',n:0},t:0};save();$('dlg').close();show('home')});
+
+renderHome();
+
+// synchronizácia medzi zariadeniami, ak ju prostredie ponúka
+(async()=>{
+ try{
+  if(!window.claude?.use)return;
+  const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+  if(!db||!user)return;
+  const id=await user.id();if(!id)return;
+  const ref=db.doc('data/users/'+id+'/p');
+  const snap=await ref.get();
+  if(snap.exists)merge(snap.data());
+  else if(snap.metadata?.fromCache)return;
+  remote=ref;remoteReady=true;
+  if(!sess)renderHome();
+  save();
+  $('sync').textContent='Pokrok sa ukladá do vášho účtu a synchronizuje medzi zariadeniami.';
+ }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
